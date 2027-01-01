@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registre seu 2027</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #050814;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 115px;
+  }
+  .hidden { display: none !important; }
+
+  /* Topo */
+  .topo {
+    position: sticky; top: 0; z-index: 15;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px;
+    background: rgba(5, 8, 20, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+  }
+  .botoes-topo { display: flex; gap: 8px; }
+  .btn-topo {
+    background: #0e162c; color: #ffffff;
+    border: 1px solid #00f0ff; padding: 6px 12px;
+    border-radius: 999px; font-size: 13px; cursor: pointer;
+  }
+  .btn-terminar {
+    background: linear-gradient(90deg, #00f0ff, #c026d3);
+    color: #050814; border: none; font-weight: 700;
+  }
+
+  /* Título Fade-In */
+  .abertura {
+    text-align: center; padding: 38px 16px 24px;
+    animation: fadeEntrada 1.5s ease forwards;
+  }
+  .abertura h1 {
+    font-size: 28px; letter-spacing: 1px;
+    text-shadow: 0 0 14px #00f0ff, 0 0 28px #c026d3;
+  }
+  .abertura p { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+
+  /* Lista / Calendário */
+  .feed {
+    max-width: 600px; margin: 0 auto; padding: 0 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cartao {
+    background: #0c1328;
+    border: 2px solid #00a8ff;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 0 14px rgba(0, 168, 255, 0.35);
+    animation: fadeEntrada 0.35s ease;
+  }
+  .cartao-topo {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .data-reg { color: #38bdf8; font-size: 13px; font-weight: 700; }
+  .btn-apagar {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .texto-reg {
+    color: #ffffff; font-size: 16px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .img-reg {
+    width: 100%; max-height: 260px; object-fit: cover;
+    border-radius: 14px; margin-top: 10px;
+  }
+
+  /* Barra Inferior Neon */
+  .barra-chat {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    padding: 10px 14px 18px;
+    background: linear-gradient(to top, #050814 82%, transparent);
+  }
+  .previa {
+    max-width: 600px; margin: 0 auto 8px;
+    position: relative; width: fit-content;
+  }
+  .previa img {
+    height: 62px; border-radius: 12px; border: 2px solid #00f0ff;
+  }
+  .previa button {
+    position: absolute; top: -6px; right: -6px;
+    width: 22px; height: 22px; border-radius: 50%;
+    border: none; background: #ef4444; color: #fff; font-weight: 700;
+    cursor: pointer;
+  }
+  .caixa-neon {
+    max-width: 600px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    background: #0c1224; padding: 8px 12px; border-radius: 30px;
+    border: 2px solid #00f0ff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.5), 0 0 26px rgba(192, 38, 211, 0.35);
+  }
+  .btn-icone {
+    background: none; border: none; color: #fff; font-size: 22px; padding: 4px; cursor: pointer;
+  }
+  #campoTexto {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #ffffff; font-size: 16px;
+  }
+  .btn-enviar {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, #00f0ff, #c026d3);
+    color: #050814; font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Tela Final */
+  .tela-final {
+    position: fixed; inset: 0; z-index: 40;
+    background: #050814; display: flex; flex-direction: column;
+    padding: 20px 16px; overflow-y: auto;
+  }
+  .final-topo { text-align: center; margin-bottom: 18px; }
+  .alternar-modo { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+  .btn-modo {
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid #00f0ff; background: transparent; color: #fff; cursor: pointer;
+  }
+  .btn-modo.ativo { background: #00f0ff; color: #050814; font-weight: 700; }
+  .palco-anim {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    max-width: 600px; width: 100%; margin: 0 auto;
+  }
+  .cartao-anim {
+    background: #0c1328; border: 2px solid #00f0ff; border-radius: 24px;
+    padding: 22px; box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+    animation: pulsarCartao 0.55s ease;
+  }
+  .btn-novo {
+    margin: 20px auto 8px; padding: 12px 24px; border-radius: 999px;
+    border: 2px solid #00f0ff; background: transparent;
+    color: #00f0ff; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+
+  @keyframes fadeEntrada {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulsarCartao {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <strong>✨ 2027</strong>
+  <div class="botoes-topo">
+    <button type="button" class="btn-topo" onclick="baixarBackup()">💾 Cópia</button>
+    <button type="button" class="btn-topo btn-terminar" onclick="abrirFinal()">Terminar</button>
+  </div>
+</header>
+
+<section class="abertura">
+  <h1>REGISTRE SEU 2027</h1>
+  <p>Seus registros ficam salvos automaticamente neste navegador.</p>
+</section>
+
+<main class="feed" id="feed"></main>
+
+<footer class="barra-chat">
+  <div id="previaBox" class="previa hidden">
+    <img id="previaImg" src="" alt="Anexo">
+    <button type="button" onclick="limparFoto()">✕</button>
+  </div>
+
+  <div class="caixa-neon">
+    <button type="button" class="btn-icone" onclick="document.getElementById('inputFoto').click()">📎</button>
+    <input type="file" id="inputFoto" accept="image/*" class="hidden" onchange="carregarFoto(this)">
+    <input type="text" id="campoTexto" placeholder="digite sua primeira mensagem aqui...">
+    <button type="button" class="btn-enviar" onclick="salvarRegistro()">➤</button>
+  </div>
+</footer>
+
+<div id="telaFinal" class="tela-final hidden">
+  <div class="final-topo">
+    <h2>Memórias de 2027</h2>
+    <div class="alternar-modo">
+      <button type="button" id="modoAnim" class="btn-modo ativo" onclick="verComAnimacao()">✨ Com Animação</button>
+      <button type="button" id="modoLista" class="btn-modo" onclick="verSemAnimacao()">📋 Sem Animação</button>
+    </div>
+  </div>
+
+  <div id="palcoAnim" class="palco-anim"></div>
+  <div id="palcoLista" class="feed hidden"></div>
+
+  <button type="button" class="btn-novo" onclick="fecharFinal()">+ Adicionar novo Registro</button>
+</div>
+
+<script>
+  // Chave única no navegador para lembrar sempre do jogador
+  const CHAVE_STORAGE = 'registre_seu_2027_github_v1';
+  let itens = JSON.parse(localStorage.getItem(CHAVE_STORAGE) || '[]');
+  let fotoAtual = '';
+  let intervaloAnim = null;
+
+  function persistir() {
+    try {
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(itens));
+    } catch (err) {
+      alert('Memória cheia para muitas fotos! Use o botão Cópia para guardar seus dados.');
+    }
+  }
+
+  function dataFormatada() {
+    const agora = new Date();
+    const d = String(agora.getDate()).padStart(2, '0');
+    const m = String(agora.getMonth() + 1).padStart(2, '0');
+    const a = agora.getFullYear();
+    const h = String(agora.getHours()).padStart(2, '0');
+    const min = String(agora.getMinutes()).padStart(2, '0');
+    return `dia ${d}/${m}/${a} às ${h}:${min}`;
+  }
+
+  function escaparTexto(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderizar() {
+    const feed = document.getElementById('feed');
+    const campo = document.getElementById('campoTexto');
+    campo.placeholder = itens.length > 0
+      ? 'digite seu próximo registro aqui...'
+      : 'digite sua primeira mensagem aqui...';
+
+    feed.innerHTML = itens.map((item, indice) => `
+      <article class="cartao">
+        <div class="cartao-topo">
+          <span class="data-reg">Registrou: ${item.data}</span>
+          <button type="button" class="btn-apagar" onclick="apagarItem(${indice})">Apagar</button>
+        </div>
+        ${item.texto ? `<div class="texto-reg">${escaparTexto(item.texto)}</div>` : ''}
+        ${item.foto ? `<img src="${item.foto}" class="img-reg" alt="Imagem registrada">` : ''}
+      </article>
+    `).join('');
+  }
+
+  function apagarItem(indice) {
+    if (!confirm('Apagar este registro?')) return;
+    itens.splice(indice, 1);
+    persistir();
+    renderizar();
+  }
+
+  function carregarFoto(input) {
+    const arquivo = input.files[0];
+    if (!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = function(evento) {
+      const imagem = new Image();
+      imagem.onload = function() {
+        const canvas = document.createElement('canvas');
+        const escala = Math.min(1, 700 / imagem.width);
+        canvas.width = imagem.width * escala;
+        canvas.height = imagem.height * escala;
+        canvas.getContext('2d').drawImage(imagem, 0, 0, canvas.width, canvas.height);
+        fotoAtual = canvas.toDataURL('image/jpeg', 0.7);
+        document.getElementById('previaImg').src = fotoAtual;
+        document.getElementById('previaBox').classList.remove('hidden');
+      };
+      imagem.src = evento.target.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  function limparFoto() {
+    fotoAtual = '';
+    document.getElementById('inputFoto').value = '';
+    document.getElementById('previaBox').classList.add('hidden');
+  }
+
+  function salvarRegistro() {
+    const campo = document.getElementById('campoTexto');
+    const texto = campo.value.trim();
+    if (!texto && !fotoAtual) return;
+
+    itens.push({
+      data: dataFormatada(),
+      texto: texto,
+      foto: fotoAtual
+    });
+
+    persistir();
+    renderizar();
+    campo.value = '';
+    limparFoto();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  document.getElementById('campoTexto').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') salvarRegistro();
+  });
+
+  function abrirFinal() {
+    document.getElementById('telaFinal').classList.remove('hidden');
+    verComAnimacao();
+  }
+
+  function fecharFinal() {
+    clearInterval(intervaloAnim);
+    document.getElementById('telaFinal').classList.add('hidden');
+  }
+
+  function verComAnimacao() {
+    clearInterval(intervaloAnim);
+    document.getElementById('modoAnim').classList.add('ativo');
+    document.getElementById('modoLista').classList.remove('ativo');
+    const palco = document.getElementById('palcoAnim');
+    const lista = document.getElementById('palcoLista');
+    palco.classList.remove('hidden');
+    lista.classList.add('hidden');
+
+    if (itens.length === 0) {
+      palco.innerHTML = '<p style="text-align:center;color:#94a3b8;">Nenhum registro ainda.</p>';
+      return;
+    }
+
+    let pos = 0;
+    function exibirProximo() {
+      if (pos >= itens.length) pos = 0;
+      const atual = itens[pos];
+      palco.innerHTML = `
+        <div class="cartao-anim">
+          <div class="data-reg">✨ Registrou: ${atual.data} (${pos + 1}/${itens.length})</div>
+          ${atual.texto ? `<div class="texto-reg" style="margin-top:8px;">${escaparTexto(atual.texto)}</div>` : ''}
+          ${atual.foto ? `<img src="${atual.foto}" class="img-reg" alt="Imagem registrada">` : ''}
+        </div>
+      `;
+      pos++;
+    }
+    exibirProximo();
+    intervaloAnim = setInterval(exibirProximo, 3000);
+  }
+
+  function verSemAnimacao() {
+    clearInterval(intervaloAnim);
+    document.getElementById('modoLista').classList.add('ativo');
+    document.getElementById('modoAnim').classList.remove('ativo');
+    document.getElementById('palcoAnim').classList.add('hidden');
+    const lista = document.getElementById('palcoLista');
+    lista.classList.remove('hidden');
+
+    lista.innerHTML = itens.length === 0
+      ? '<p style="text-align:center;color:#94a3b8;">Nenhum registro ainda.</p>'
+      : itens.map(item => `
+          <article class="cartao">
+            <div class="data-reg">Registrou: ${item.data}</div>
+            ${item.texto ? `<div class="texto-reg">${escaparTexto(item.texto)}</div>` : ''}
+            ${item.foto ? `<img src="${item.foto}" class="img-reg" alt="Imagem registrada">` : ''}
+          </article>
+        `).join('');
+  }
+
+  function baixarBackup() {
+    const blob = new Blob([JSON.stringify(itens, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'backup_2027.json';
+    link.click();
+  }
+
+  // Carrega os dados salvos assim que o link abre
+  renderizar();
+</script>
+</body>
+</html>
